@@ -38,7 +38,7 @@ footer{color:#888;font-size:12px;margin-top:30px}
 <p>Every secret leaves a trace.</p>
 </header>
 <div id="app"></div>
-<footer>HIDDEN TRUTH • Version 0.2 • Fiktives Krimispiel</footer>
+<footer>HIDDEN TRUTH • Version 0.3 • Fiktives Krimispiel</footer>
 </main>
 <script>
 const app=document.getElementById('app');
@@ -62,7 +62,7 @@ app.innerHTML=`<article class="hero">
 <h2>Die Wahrheit liegt im Verborgenen.</h2>
 <p>Untersuche Beweise. Hinterfrage Aussagen. Triff Entscheidungen.</p>
 <button class="primary" onclick="cases()">Spielen</button>
-<button onclick="show('akte')">Fortsetzen</button>
+<button onclick="resume()">Fortsetzen</button>
 </article>`;
 }
 function cases(){
@@ -72,12 +72,13 @@ app.innerHTML=`<h2>Fallarchiv</h2>
 <p>Eine junge Archivarin verschwindet spurlos.</p>
 <button class="primary" onclick="show('akte')">Fall öffnen</button></article>
 <article><small>HT-002 • MITTEL</small>
-<h2>Zimmer 309</h2><p>In Entwicklung</p></article>
+<h2>Zimmer 309</h2><p>Ein Journalist verschwindet aus einem verschlossenen Hotelzimmer.</p><button class="primary" onclick="hotel('akte')">Fall öffnen</button></article>
 <article><small>HT-003 • SCHWER</small>
 <h2>Die verschwundene Akte</h2><p>In Entwicklung</p></article>
 <button onclick="menu()">Hauptmenü</button>`;
 }
 function show(page){
+try{localStorage.setItem('htLast','first')}catch(e){}
 const pages=['akte','smartphone','personen','tatort','archiv','aufloesung'];
 const names=['Akte','Smartphone','Personen','Tatort','Archiv','Auflösung'];
 app.innerHTML=`<nav>${pages.map((p,i)=>`<button class="${p===page?'active':''}" onclick="show('${p}')">${names[i]}</button>`).join('')}</nav>
@@ -168,6 +169,29 @@ if(confirm('Ermittlung wirklich zurücksetzen?')){
 state={evidence:[],ending:''};save();show('akte');
 }
 }
+
+let hs={items:[],end:''};
+try{hs=JSON.parse(localStorage.getItem('ht03hotel'))||hs}catch(e){}
+function resume(){let last;try{last=localStorage.getItem('htLast')}catch(e){}last==='hotel'?hotel('akte'):show('akte')}
+function hsave(){try{localStorage.setItem('ht03hotel',JSON.stringify(hs));localStorage.setItem('htLast','hotel')}catch(e){}}
+function htake(id,p){if(!hs.items.includes(id))hs.items.push(id);hotel(p)}
+function hb(id,p,label){return '<button onclick="htake(\''+id+'\',\''+p+'\')">'+(hs.items.includes(id)?'✓ Gesichert':label)+'</button>'}
+function hotel(p){
+hsave();
+const tabs={akte:'Akte',handy:'Smartphone',zimmer:'Tatort',zeugen:'Personen',labor:'Tresor',ende:'Auflösung'};
+app.innerHTML='<nav>'+Object.entries(tabs).map(([k,v])=>'<button class="'+(k===p?'active':'')+'" onclick="hotel(\''+k+'\')">'+v+'</button>').join('')+'</nav><small>HT-002 • BEWEISE '+hs.items.length+'/8</small><progress max="8" value="'+hs.items.length+'"></progress><div id="hc"></div><button onclick="cases()">Fallarchiv</button><button onclick="menu()">Hauptmenü</button>';
+const c=document.getElementById('hc');
+if(p==='akte')c.innerHTML='<article><small>HT-002 • MITTEL • VERMISST</small><h2>Zimmer 309</h2><p>Hotel Nachtblick. Journalist Elias Brandt, 32, ist verschwunden. Sein Zimmer war von innen verriegelt. Auf dem Bett liegt sein Smartphone.</p><p>Finde heraus, wie er das Zimmer verlassen hat und wer ihm geholfen hat.</p><button class="primary" onclick="hotel(\'handy\')">Ermittlung beginnen</button></article>';
+if(p==='handy')c.innerHTML='<article class="phone"><small>22:18 • ELIAS’ SMARTPHONE</small><h2>Nachrichten</h2><div class="chat">Nora: Der Lieferwagen kommt um 23:10. Ich warte unten.</div><div class="chat sent">Elias: Ich nehme den alten Personalgang. Niemand darf die Unterlagen finden.</div>'+hb('chat','handy','Chat sichern')+'<h3>Notizen</h3><p>Tresorcode: Zimmernummer gefolgt von der Anzahl der Stockwerke.</p>'+hb('notiz','handy','Notiz sichern')+'</article>';
+if(p==='zimmer')c.innerHTML='<article><h2>Zimmer 309</h2><p>Untersuche die Möbel. Tippe auf verdächtige Stellen.</p><svg viewBox="0 0 600 270" width="100%" style="background:#222630;border-radius:12px"><rect x="30" y="25" width="540" height="220" fill="#37323a" stroke="#888"/><rect x="65" y="55" width="180" height="120" rx="8" fill="#77717a"/><rect x="75" y="65" width="70" height="40" fill="#bcb5b6"/><rect x="380" y="45" width="145" height="175" fill="#564639" stroke="#a88" stroke-width="3"/><g onclick="htake(\'gang\',\'zimmer\')" style="cursor:pointer"><rect x="475" y="55" width="38" height="155" fill="#222"/><text x="494" y="140" fill="white" text-anchor="middle" font-size="12" transform="rotate(-90 494 140)">Spalt</text></g><text x="300" y="238" fill="#ddd" text-anchor="middle">ZIMMER 309</text></svg>'+(hs.items.includes('gang')?'<p class="clue">✓ Hinter dem Schrank befindet sich ein alter Personalgang.</p>':'')+'</article><article><h2>Hotelplan</h2><p>Das Hotel hat vier Stockwerke. Der Personalgang führt zum Lieferhof.</p>'+hb('plan','zimmer','Hotelplan sichern')+'<h3>Schlüsselprotokoll</h3><p>22:55 – Personalgang geöffnet mit Dienstkarte N. Voss.</p>'+hb('karte','zimmer','Protokoll sichern')+'</article>';
+if(p==='zeugen')c.innerHTML='<article><div class="avatar">NV</div><h2>Nora Voss</h2><small>HOTELMITARBEITERIN</small><p>„Elias bat mich um Hilfe. Er hatte Angst, dass jemand seine Rechercheunterlagen stiehlt.“</p>'+hb('nora','zeugen','Aussage sichern')+'</article><article><div class="avatar">MB</div><h2>Martin Beck</h2><small>HOTELLEITER</small><p>„Zwischen 23 und 24 Uhr war der Lieferhof leer. Niemand hat das Hotel verlassen.“</p>'+hb('beck','zeugen','Alibi sichern')+'</article>';
+if(p==='labor')c.innerHTML='<article><h2>Digitaler Zimmertresor</h2><input id="hp" inputmode="numeric" maxlength="4" placeholder="Vierstelliger Code"><button onclick="hunlock()">Entsperren</button><p id="hm" class="clue">'+(hs.items.includes('video')?'✓ Kameraaufnahme: 23:10 – Elias steigt freiwillig mit Nora in einen Lieferwagen. Ziel laut Fahrtenbuch: Bahnhof West.':'')+'</p></article>';
+if(p==='ende')c.innerHTML='<article><h2>Ermittlungsentscheidung</h2><p>'+hs.items.length+' von 8 Beweisen gesichert.</p>'+(hs.end?'<h3>'+hs.end+'</h3><button onclick="hs.end=\'\';hotel(\'ende\')">Entscheidung wiederholen</button>':'<p>Welche Erklärung passt zu den Beweisen?</p><button onclick="hfinish(0)">Entführung durch Nora</button><button onclick="hfinish(1)">Geplante Flucht über den Personalgang zum Bahnhof West</button><button onclick="hfinish(2)">Elias versteckt sich noch im Zimmer</button><p id="hw" class="clue"></p>')+'</article><button onclick="hrestart()">Fall neu starten</button>';
+}
+function hunlock(){if(document.getElementById('hp').value==='3094')htake('video','labor');else document.getElementById('hm').textContent='Zugriff verweigert. Prüfe die Notiz und den Hotelplan.'}
+function hfinish(n){if(hs.items.length!==8){document.getElementById('hw').textContent='Sichere zuerst alle acht Beweise.';return}hs.end=['Falsche Spur – Die Aufnahme zeigt, dass Elias freiwillig mitging.','Fall gelöst – Elias wird am Bahnhof West unverletzt angetroffen. Nora half ihm, seine Rechercheunterlagen in Sicherheit zu bringen. Becks Aussage widerspricht dem Kameraprotokoll.','Fall ungelöst – Das Zimmer ist leer. Die Spur führt zum Lieferhof.'][n];hotel('ende')}
+function hrestart(){if(confirm('Diesen Fall zurücksetzen?')){hs={items:[],end:''};hotel('akte')}}
+
 menu();
 </script>
 </body>
