@@ -28,17 +28,59 @@ nav{display:flex;flex-wrap:wrap;margin:15px 0}
 progress{width:100%;accent-color:#e63850}
 footer{color:#888;font-size:12px;margin-top:30px}
 .clue{color:#ff8997}
+
+:root{color-scheme:dark;--red:#f04b60;--muted:#a0a9b8;--line:#303846}
+body{background:radial-gradient(ellipse at 80% 0%,#25131e 0%,transparent 42%),#090d14;color:#e8edf5;font-family:system-ui,sans-serif}
+main{max-width:1120px;padding:clamp(16px,4vw,40px)}
+header{position:relative;border-bottom:1px solid #39313e;padding:22px 0 26px;margin-bottom:24px}
+header h1{margin:10px 0;color:#f5f6fa;letter-spacing:.18em;text-shadow:0 0 32px #ef405a55}
+header p{margin:0;color:var(--muted)}
+header small{color:var(--red);font-size:10px}
+header:after{content:'● SYSTEM ONLINE';display:block;color:#78c7a6;font-size:10px;letter-spacing:2px;margin-top:18px}
+article{background:linear-gradient(145deg,#191f2a,#111620);border:1px solid var(--line);border-radius:16px;padding:clamp(18px,4vw,30px);box-shadow:0 12px 30px #0003;animation:appear .3s ease-out}
+article h2{font-size:clamp(22px,4vw,32px);letter-spacing:-.03em}
+article small{color:#f18a98;font-size:10px}
+.hero{min-height:340px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 0%,#51202d88,transparent 70%),linear-gradient(135deg,#141b27,#10131b);border:1px solid #633340}
+.hero h2{font-size:clamp(26px,5vw,46px);max-width:700px;margin:18px 0 4px}
+.hero p{color:#b4bdcb}
+button,input{background:#1b2330;border:1px solid #3b4658;border-radius:8px;transition:background .18s,border-color .18s,transform .18s;min-height:44px}
+button:hover{background:#303a4c;border-color:#8390a3}
+button:active{transform:scale(.97)}
+button:focus-visible,input:focus-visible{outline:2px solid #ff8c9a;outline-offset:3px}
+.primary,.active{background:#b82440;border-color:#f04b60}
+.primary:hover,.active:hover{background:#d13450}
+nav{position:sticky;top:0;z-index:3;background:#0d121bef;backdrop-filter:blur(12px);padding:8px;border:1px solid #303846;border-radius:12px;gap:4px}
+nav button{flex:1 1 auto;font-size:14px;margin:0}
+progress{appearance:none;height:7px;border:0;border-radius:10px;overflow:hidden;background:#262e3b;margin:10px 0 18px}
+progress::-webkit-progress-bar{background:#262e3b}
+progress::-webkit-progress-value{background:linear-gradient(90deg,#a8203b,#ff6d7f)}
+progress::-moz-progress-bar{background:#f04b60}
+.phone{position:relative;max-width:370px;background:linear-gradient(160deg,#202c40,#10151f 55%);border:7px solid #080b10;outline:1px solid #536071;border-radius:40px;padding:48px 20px 36px;min-height:480px;box-shadow:0 18px 45px #0009,inset 0 0 0 1px #343d4a}
+.phone:before{content:'';position:absolute;top:12px;left:50%;transform:translateX(-50%);width:96px;height:22px;border-radius:20px;background:#06080c}
+.phone:after{content:'';position:absolute;bottom:10px;left:50%;transform:translateX(-50%);width:95px;height:4px;border-radius:8px;background:#a6afbd}
+.phone small{color:#aab8ca;font-size:10px;letter-spacing:1px}
+.phone h2{font-size:25px;margin:15px 0}
+.phone .chat{background:#303c50;color:#f0f3f8;border-radius:16px 16px 16px 4px;font-size:14px;line-height:1.55;margin-right:22px}
+.phone .sent{background:#315c9b;margin-left:22px;margin-right:0;border-radius:16px 16px 4px 16px}
+.phone button{font-size:13px;width:100%;margin:4px 0}
+.avatar{background:linear-gradient(145deg,#39465b,#202837);border:1px solid #536176;color:#dce7f7;font-weight:700}
+.clue{color:#ff9eac}
+footer{border-top:1px solid #303846;padding-top:18px;color:#8591a3;letter-spacing:1px}
+@media(min-width:700px){#app>article:not(.hero):not(.phone){position:relative}#app>article:not(.hero):not(.phone):before{content:'CASE FILE';position:absolute;right:24px;top:22px;color:#778399;font-size:9px;letter-spacing:2px}}
+@media(max-width:480px){nav button{font-size:12px;padding:9px}header h1{letter-spacing:.1em}article{padding:18px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
 </style>
 </head>
 <body>
 <main>
 <header>
-<small>VERTRAULICHES ERMITTLUNGSSYSTEM</small>
+<small>HIDDEN TRUTH / VERTRAULICHES ERMITTLUNGSSYSTEM</small>
 <h1>HIDDEN TRUTH</h1>
 <p>Every secret leaves a trace.</p>
 </header>
 <div id="app"></div>
-<footer>HIDDEN TRUTH • Version 0.3 • Fiktives Krimispiel</footer>
+<footer>HIDDEN TRUTH • Version 0.4 • Fiktives Krimispiel</footer>
 </main>
 <script>
 const app=document.getElementById('app');
