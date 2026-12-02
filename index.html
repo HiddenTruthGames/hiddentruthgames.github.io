@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HIDDEN TRUTH</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0c0d10;color:#eee;font:16px system-ui}
+main{max-width:760px;margin:auto;padding:22px}
+header{border-bottom:1px solid #73212b;padding:15px 0}
+h1{letter-spacing:5px;margin:0;color:#ff5265}
+small{color:#aaa}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0}
+button,input,select{font:inherit;border:1px solid #46434a;border-radius:9px;padding:12px;background:#202126;color:#fff}
+button{cursor:pointer}
+button.active,button.primary{background:#a51d35;border-color:#e44860}
+article{background:#15161b;border:1px solid #333;border-radius:12px;padding:18px;margin:12px 0}
+h2{font-size:21px}
+p{line-height:1.55}
+button:disabled{opacity:.45}
+input{max-width:100%}
+.clue{color:#f99eaa}
+svg{width:100%;height:auto;background:#20242a;border-radius:8px}
+footer{color:#aaa;font-size:12px;margin-top:24px}
+</style>
+</head>
+<body>
+<main>
+<header>
+<small>ERMITTLUNGSSYSTEM / HT-001</small>
+<h1>HIDDEN TRUTH</h1>
+<small>Every secret leaves a trace.</small>
+</header>
+<nav id="nav"></nav>
+<div id="status"></div>
+<section id="view"></section>
+<footer>Fiktives Spiel · Prototyp 0.1 · Keine echten Polizeidaten oder Zahlungen</footer>
+</main>
+<script>
+const key='hidden-truth-001';
+let s={clues:[],end:'',tab:'Akte'};
+try{
+Object.assign(s,JSON.parse(localStorage.getItem(key)||'{}'))
+}catch{}
+let tabs=['Akte','Smartphone','Zeugen','Tatort','Archiv','Auflösung'];
+const $=id=>document.getElementById(id);
+function save(){
+try{localStorage.setItem(key,JSON.stringify(s))}catch{}
+}
+function clue(c){
+if(!s.clues.includes(c))s.clues.push(c);
+save();render()
+}
+function go(t){
+s.tab=t;save();render()
+}
+function btn(t,c){
+return `<button onclick="clue('${c}')">${s.clues.includes(c)?'✓ ':''}${t}</button>`
+}
+function render(){
+$('nav').innerHTML=tabs.map(t=>`<button class="${s.tab===t?'active':''}" onclick="go('${t}')">${t}</button>`).join('');
+$('status').innerHTML=`<small>BEWEISE ${s.clues.length}/5 · ${s.end?'FALL ABGESCHLOSSEN':'ERMITTLUNG LÄUFT'}</small>`;
+let v='';
+switch(s.tab){
+case 'Akte':
+v=`<article>
+<small>FALL 001 / VERMISST</small>
+<h2>Das letzte Signal</h2>
+<p>Die 24-jährige Archivarin Mara Winter ist verschwunden. Ihr Handy wurde am Bahnhof gefunden. Eine Nachricht deutet auf ein Treffen im alten Stadtarchiv hin. Finde heraus, wo sie ist und wem du vertrauen kannst.</p>
+<p>Untersuche alle Bereiche, sammle fünf Beweise und entscheide, wohin das Suchteam geschickt wird.</p>
+<button class="primary" onclick="go('Smartphone')">Ermittlung beginnen</button>
+</article>`;
+break;
+case 'Smartphone':
+v=`<article>
+<small>21:47 · MARAS HANDY</small>
+<h2>Nachrichten</h2>
+<p><b>Mara:</b> Ich habe die alten Unterlagen gefunden.</p>
+<p><b>Unbekannt:</b> Komm zum Archiv. Nimm den Hintereingang.</p>
+<p><b>Mara:</b> Falls etwas passiert: Mein Code ist das Jahr auf dem Archivschild.</p>
+${btn('Nachrichten sichern','Treffen im Archiv')}
+</article>`;
+break;
+case 'Zeugen':
+v=`<article>
+<h2>Zeugin: Lea</h2>
+<p>„Mara wollte mir etwas zeigen. Sie hatte Angst vor dem Archivleiter, aber sie sagte, sie hätte einen sicheren Raum gefunden.“</p>
+${btn('Aussage sichern','Sicherer Raum')}
+</article>
+<article>
+<h2>Zeuge: Archivleiter</h2>
+<p>„Ich war seit 18 Uhr zu Hause. Das Archiv ist leer.“</p>
+${btn('Aussage protokollieren','Alibi des Archivleiters')}
+</article>`;
+break;
+case 'Tatort':
+v=`<article>
+<h2>Archiv – Tatortansicht</h2>
+<p>Tippe auf das Schild, um es genauer zu untersuchen.</p>
+<svg viewBox="0 0 320 180">
+<rect x="30" y="30" width="260" height="140" fill="#45464b"/>
+<path d="M15 35L160 4 305 35" fill="#303139"/>
+<rect x="130" y="95" width="60" height="75" fill="#15161b"/>
+<g onclick="clue('Archivschild 1987')" style="cursor:pointer">
+<rect x="110" y="50" width="100" height="35" fill="#8e7861"/>
+<text x="160" y="64" text-anchor="middle" font-size="10">STADTARCHIV</text>
+<text x="160" y="78" text-anchor="middle" font-size="12">1987</text>
+</g>
+</svg>
+<p class="clue">${s.clues.includes('Archivschild 1987')?'✓ Schild dokumentiert: 1987':''}</p>
+</article>`;
+break;
+case 'Archiv':
+v=`<article>
+<h2>Geschützte digitale Akte</h2>
+<p>Gib Maras vierstelligen Code ein.</p>
+<input id="pin" inputmode="numeric" maxlength="4" placeholder="••••">
+<button onclick="unlock()">Entsperren</button>
+<p id="msg"></p>
+${s.clues.includes('Kamera und Schutzraum')?'<p class="clue">Kameraprotokoll 21:40: Archivleiter am Eingang. Maras Notiz: Ich verstecke mich im Schutzraum im Untergeschoss.</p>':''}
+</article>`;
+break;
+case 'Auflösung':
+v=`<article>
+<h2>Ermittlungsentscheidung</h2>
+<p>${s.clues.map(c=>'✓ '+c).join('<br>')||'Noch keine Beweise.'}</p>
+${s.end?`<h2>${s.end==='good'?'Fall gelöst':'Falsche Spur'}</h2>
+<p>${s.end==='good'?'Mara wird im Schutzraum unverletzt gefunden. Das Kameraprotokoll widerlegt das Alibi. Die weiteren Ermittlungen übernimmt das Team.':'Das Suchteam findet Mara dort nicht. Die Ermittlungen müssen neu bewertet werden.'}</p>
+<button onclick="s.end='';save();render()">Entscheidung wiederholen</button>`:`<p>Wohin schickst du das Suchteam?</p>
+<select id="choice">
+<option value="bad">Bahnhof</option>
+<option value="good">Schutzraum im Archiv</option>
+<option value="bad">Wohnung der Zeugin</option>
+</select>
+<button class="primary" ${s.clues.length<5?'disabled':''} onclick="finish()">Fall abschließen</button>
+<p><small>Alle fünf Beweise erforderlich.</small></p>`}
+</article>
+<button onclick="reset()">Neues Spiel</button>`;
+break;
+}
+$('view').innerHTML=v
+}
+function unlock(){
+if($('pin').value==='1987')clue('Kamera und Schutzraum');
+else $('msg').textContent='Falscher Code. Untersuche das Archivschild.'
+}
+function finish(){
+if(s.clues.length===5){
+s.end=$('choice').value;
+save();render()
+}
+}
+function reset(){
+if(confirm('Spielstand zurücksetzen?')){
+s={clues:[],end:'',tab:'Akte'};
+save();render()
+}
+}
+render();
+</script>
+</body>
+</html>
