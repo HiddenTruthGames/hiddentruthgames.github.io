@@ -6,158 +6,169 @@
 <title>HIDDEN TRUTH</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#0c0d10;color:#eee;font:16px system-ui}
-main{max-width:760px;margin:auto;padding:22px}
-header{border-bottom:1px solid #73212b;padding:15px 0}
-h1{letter-spacing:5px;margin:0;color:#ff5265}
-small{color:#aaa}
-nav{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0}
-button,input,select{font:inherit;border:1px solid #46434a;border-radius:9px;padding:12px;background:#202126;color:#fff}
+body{margin:0;background:#090a0d;color:#eee;font:16px system-ui}
+main{max-width:950px;margin:auto;padding:24px}
+h1{color:#ff4055;letter-spacing:7px;font-size:clamp(28px,6vw,58px)}
+h2{margin-top:8px}
+small{color:#999;letter-spacing:2px}
+header{border-bottom:1px solid #73212b;padding-bottom:20px}
+button,input{font:inherit;color:white;background:#202127;border:1px solid #45454d;border-radius:9px;padding:13px;margin:4px}
 button{cursor:pointer}
-button.active,button.primary{background:#a51d35;border-color:#e44860}
-article{background:#15161b;border:1px solid #333;border-radius:12px;padding:18px;margin:12px 0}
-h2{font-size:21px}
-p{line-height:1.55}
-button:disabled{opacity:.45}
-input{max-width:100%}
-.clue{color:#f99eaa}
-svg{width:100%;height:auto;background:#20242a;border-radius:8px}
-footer{color:#aaa;font-size:12px;margin-top:24px}
+button:hover,.active{background:#a51d35}
+.primary{background:#b91e37}
+article{background:#14151b;border:1px solid #33343b;border-radius:14px;padding:22px;margin:16px 0}
+p{line-height:1.6}
+nav{display:flex;flex-wrap:wrap;margin:15px 0}
+.hero{padding:60px 20px;text-align:center;background:radial-gradient(ellipse at top,#391019,#101116 70%);animation:appear .7s}
+@keyframes appear{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.phone{max-width:370px;margin:auto;background:#08090c;border:5px solid #34353d;border-radius:32px;padding:20px;min-height:380px}
+.chat{padding:12px;background:#292b34;border-radius:14px;margin:12px 0}
+.sent{background:#702334;margin-left:35px}
+.avatar{display:grid;place-items:center;background:#292b34;border-radius:50%;width:70px;height:70px;font-size:26px}
+progress{width:100%;accent-color:#e63850}
+footer{color:#888;font-size:12px;margin-top:30px}
+.clue{color:#ff8997}
 </style>
 </head>
 <body>
 <main>
 <header>
-<small>ERMITTLUNGSSYSTEM / HT-001</small>
+<small>VERTRAULICHES ERMITTLUNGSSYSTEM</small>
 <h1>HIDDEN TRUTH</h1>
-<small>Every secret leaves a trace.</small>
+<p>Every secret leaves a trace.</p>
 </header>
-<nav id="nav"></nav>
-<div id="status"></div>
-<section id="view"></section>
-<footer>Fiktives Spiel · Prototyp 0.1 · Keine echten Polizeidaten oder Zahlungen</footer>
+<div id="app"></div>
+<footer>HIDDEN TRUTH • Version 0.2 • Fiktives Krimispiel</footer>
 </main>
 <script>
-const key='hidden-truth-001';
-let s={clues:[],end:'',tab:'Akte'};
+const app=document.getElementById('app');
+let state={evidence:[],ending:''};
 try{
-Object.assign(s,JSON.parse(localStorage.getItem(key)||'{}'))
-}catch{}
-let tabs=['Akte','Smartphone','Zeugen','Tatort','Archiv','Auflösung'];
-const $=id=>document.getElementById(id);
+state=JSON.parse(localStorage.getItem('ht02'))||state;
+}catch(e){}
 function save(){
-try{localStorage.setItem(key,JSON.stringify(s))}catch{}
+try{localStorage.setItem('ht02',JSON.stringify(state))}catch(e){}
 }
-function clue(c){
-if(!s.clues.includes(c))s.clues.push(c);
-save();render()
+function secure(id,page){
+if(!state.evidence.includes(id))state.evidence.push(id);
+save();show(page);
 }
-function go(t){
-s.tab=t;save();render()
+function evidence(id,page,label){
+return `<button onclick="secure('${id}','${page}')">${state.evidence.includes(id)?'✓ Gesichert':label}</button>`;
 }
-function btn(t,c){
-return `<button onclick="clue('${c}')">${s.clues.includes(c)?'✓ ':''}${t}</button>`
+function menu(){
+app.innerHTML=`<article class="hero">
+<small>THE INVESTIGATION BEGINS</small>
+<h2>Die Wahrheit liegt im Verborgenen.</h2>
+<p>Untersuche Beweise. Hinterfrage Aussagen. Triff Entscheidungen.</p>
+<button class="primary" onclick="cases()">Spielen</button>
+<button onclick="show('akte')">Fortsetzen</button>
+</article>`;
 }
-function render(){
-$('nav').innerHTML=tabs.map(t=>`<button class="${s.tab===t?'active':''}" onclick="go('${t}')">${t}</button>`).join('');
-$('status').innerHTML=`<small>BEWEISE ${s.clues.length}/5 · ${s.end?'FALL ABGESCHLOSSEN':'ERMITTLUNG LÄUFT'}</small>`;
-let v='';
-switch(s.tab){
-case 'Akte':
-v=`<article>
-<small>FALL 001 / VERMISST</small>
+function cases(){
+app.innerHTML=`<h2>Fallarchiv</h2>
+<article><small>HT-001 • LEICHT</small>
 <h2>Das letzte Signal</h2>
-<p>Die 24-jährige Archivarin Mara Winter ist verschwunden. Ihr Handy wurde am Bahnhof gefunden. Eine Nachricht deutet auf ein Treffen im alten Stadtarchiv hin. Finde heraus, wo sie ist und wem du vertrauen kannst.</p>
-<p>Untersuche alle Bereiche, sammle fünf Beweise und entscheide, wohin das Suchteam geschickt wird.</p>
-<button class="primary" onclick="go('Smartphone')">Ermittlung beginnen</button>
-</article>`;
-break;
-case 'Smartphone':
-v=`<article>
-<small>21:47 · MARAS HANDY</small>
-<h2>Nachrichten</h2>
-<p><b>Mara:</b> Ich habe die alten Unterlagen gefunden.</p>
-<p><b>Unbekannt:</b> Komm zum Archiv. Nimm den Hintereingang.</p>
-<p><b>Mara:</b> Falls etwas passiert: Mein Code ist das Jahr auf dem Archivschild.</p>
-${btn('Nachrichten sichern','Treffen im Archiv')}
-</article>`;
-break;
-case 'Zeugen':
-v=`<article>
-<h2>Zeugin: Lea</h2>
-<p>„Mara wollte mir etwas zeigen. Sie hatte Angst vor dem Archivleiter, aber sie sagte, sie hätte einen sicheren Raum gefunden.“</p>
-${btn('Aussage sichern','Sicherer Raum')}
-</article>
-<article>
-<h2>Zeuge: Archivleiter</h2>
-<p>„Ich war seit 18 Uhr zu Hause. Das Archiv ist leer.“</p>
-${btn('Aussage protokollieren','Alibi des Archivleiters')}
-</article>`;
-break;
-case 'Tatort':
-v=`<article>
-<h2>Archiv – Tatortansicht</h2>
-<p>Tippe auf das Schild, um es genauer zu untersuchen.</p>
-<svg viewBox="0 0 320 180">
-<rect x="30" y="30" width="260" height="140" fill="#45464b"/>
-<path d="M15 35L160 4 305 35" fill="#303139"/>
-<rect x="130" y="95" width="60" height="75" fill="#15161b"/>
-<g onclick="clue('Archivschild 1987')" style="cursor:pointer">
-<rect x="110" y="50" width="100" height="35" fill="#8e7861"/>
-<text x="160" y="64" text-anchor="middle" font-size="10">STADTARCHIV</text>
-<text x="160" y="78" text-anchor="middle" font-size="12">1987</text>
-</g>
-</svg>
-<p class="clue">${s.clues.includes('Archivschild 1987')?'✓ Schild dokumentiert: 1987':''}</p>
-</article>`;
-break;
-case 'Archiv':
-v=`<article>
-<h2>Geschützte digitale Akte</h2>
-<p>Gib Maras vierstelligen Code ein.</p>
-<input id="pin" inputmode="numeric" maxlength="4" placeholder="••••">
-<button onclick="unlock()">Entsperren</button>
-<p id="msg"></p>
-${s.clues.includes('Kamera und Schutzraum')?'<p class="clue">Kameraprotokoll 21:40: Archivleiter am Eingang. Maras Notiz: Ich verstecke mich im Schutzraum im Untergeschoss.</p>':''}
-</article>`;
-break;
-case 'Auflösung':
-v=`<article>
-<h2>Ermittlungsentscheidung</h2>
-<p>${s.clues.map(c=>'✓ '+c).join('<br>')||'Noch keine Beweise.'}</p>
-${s.end?`<h2>${s.end==='good'?'Fall gelöst':'Falsche Spur'}</h2>
-<p>${s.end==='good'?'Mara wird im Schutzraum unverletzt gefunden. Das Kameraprotokoll widerlegt das Alibi. Die weiteren Ermittlungen übernimmt das Team.':'Das Suchteam findet Mara dort nicht. Die Ermittlungen müssen neu bewertet werden.'}</p>
-<button onclick="s.end='';save();render()">Entscheidung wiederholen</button>`:`<p>Wohin schickst du das Suchteam?</p>
-<select id="choice">
-<option value="bad">Bahnhof</option>
-<option value="good">Schutzraum im Archiv</option>
-<option value="bad">Wohnung der Zeugin</option>
-</select>
-<button class="primary" ${s.clues.length<5?'disabled':''} onclick="finish()">Fall abschließen</button>
-<p><small>Alle fünf Beweise erforderlich.</small></p>`}
-</article>
-<button onclick="reset()">Neues Spiel</button>`;
-break;
+<p>Eine junge Archivarin verschwindet spurlos.</p>
+<button class="primary" onclick="show('akte')">Fall öffnen</button></article>
+<article><small>HT-002 • MITTEL</small>
+<h2>Zimmer 309</h2><p>In Entwicklung</p></article>
+<article><small>HT-003 • SCHWER</small>
+<h2>Die verschwundene Akte</h2><p>In Entwicklung</p></article>
+<button onclick="menu()">Hauptmenü</button>`;
 }
-$('view').innerHTML=v
+function show(page){
+const pages=['akte','smartphone','personen','tatort','archiv','aufloesung'];
+const names=['Akte','Smartphone','Personen','Tatort','Archiv','Auflösung'];
+app.innerHTML=`<nav>${pages.map((p,i)=>`<button class="${p===page?'active':''}" onclick="show('${p}')">${names[i]}</button>`).join('')}</nav>
+<small>BEWEISE ${state.evidence.length}/6</small>
+<progress max="6" value="${state.evidence.length}"></progress>
+<div id="content"></div>
+<button onclick="menu()">Hauptmenü</button>`;
+const c=document.getElementById('content');
+if(page==='akte')c.innerHTML=`<article>
+<small>FALL HT-001 • VERMISST</small>
+<h2>Das letzte Signal</h2>
+<p>Mara Winter, 24, Archivarin, ist verschwunden. Ihr Smartphone wurde am Bahnhof gefunden. Kurz zuvor entdeckte sie vertrauliche Unterlagen im Stadtarchiv.</p>
+<p>Untersuche ihr Handy, befrage die Beteiligten und finde ihren Aufenthaltsort.</p>
+<button class="primary" onclick="show('smartphone')">Ermittlung beginnen</button>
+</article>`;
+if(page==='smartphone')c.innerHTML=`<article class="phone">
+<small>21:47 • MARAS SMARTPHONE</small>
+<h2>Nachrichten</h2>
+<p>Unbekannter Kontakt</p>
+<div class="chat sent">Ich habe die Unterlagen gefunden.</div>
+<div class="chat">Komm zum Archiv. Hintereingang.</div>
+<div class="chat sent">Falls etwas passiert: Mein Code ist das Jahr auf dem Archivschild.</div>
+${evidence('chat','smartphone','Chat sichern')}
+</article>`;
+if(page==='personen')c.innerHTML=`<article>
+<div class="avatar">LW</div>
+<h2>Lea Weber</h2><small>ZEUGIN • FREUNDIN</small>
+<p>„Mara hatte Angst vor dem Archivleiter. Sie sagte, sie hätte einen sicheren Raum gefunden.“</p>
+${evidence('lea','personen','Aussage sichern')}
+</article><article>
+<div class="avatar">RK</div>
+<h2>Robert Keller</h2><small>ARCHIVLEITER</small>
+<p>„Ich war seit 18 Uhr zu Hause. Das Archiv ist leer.“</p>
+${evidence('alibi','personen','Alibi protokollieren')}
+</article>`;
+if(page==='tatort')c.innerHTML=`<article>
+<h2>Stadtarchiv</h2>
+<p>Untersuche die Fassade.</p>
+<svg viewBox="0 0 600 320" width="100%" style="background:#151d26;border-radius:10px">
+<rect x="70" y="95" width="460" height="210" fill="#77736e"/>
+<polygon points="40,95 300,15 560,95" fill="#34353a"/>
+<rect x="255" y="200" width="90" height="105" fill="#17191d"/>
+<g onclick="secure('schild','tatort')" style="cursor:pointer">
+<rect x="185" y="115" width="230" height="65" rx="3" fill="#c6ad79"/>
+<text x="300" y="140" text-anchor="middle" fill="#222" font-size="18">STADTARCHIV</text>
+<text x="300" y="165" text-anchor="middle" fill="#222" font-size="22">1987</text>
+</g></svg>
+${state.evidence.includes('schild')?'<p class="clue">✓ Schild dokumentiert</p>':''}
+<h3>Hintereingang</h3>
+<p>Auf dem Boden liegt ein Schlüssel mit der Aufschrift UG-02.</p>
+${evidence('key','tatort','Schlüssel sichern')}
+</article>`;
+if(page==='archiv')c.innerHTML=`<article>
+<h2>Geschützte digitale Akte</h2>
+<input id="pin" type="password" inputmode="numeric" maxlength="4" placeholder="Vierstelliger Code">
+<button onclick="unlock()">Entsperren</button>
+<p id="message" class="clue">${state.evidence.includes('kamera')?'Kameraprotokoll 21:40: Keller am Eingang. Maras Notiz: Ich verstecke mich im Schutzraum UG-02.':''}</p>
+</article>`;
+if(page==='aufloesung')c.innerHTML=`<article>
+<h2>Ermittlungsentscheidung</h2>
+<p>${state.evidence.length} von 6 Beweisen gesichert.</p>
+${state.ending?`<h3>${state.ending}</h3><button onclick="state.ending='';save();show('aufloesung')">Entscheidung wiederholen</button>`:`<p>Wohin schickst du das Suchteam?</p>
+<button onclick="finish(0)">Bahnhof</button>
+<button onclick="finish(1)">Schutzraum UG-02</button>
+<button onclick="finish(2)">Wohnung von Lea</button>
+<p id="warning" class="clue"></p>`}
+</article><button onclick="restart()">Fall neu starten</button>`;
 }
 function unlock(){
-if($('pin').value==='1987')clue('Kamera und Schutzraum');
-else $('msg').textContent='Falscher Code. Untersuche das Archivschild.'
+if(document.getElementById('pin').value==='1987'){
+secure('kamera','archiv');
+}else document.getElementById('message').textContent='Zugriff verweigert. Falscher Code.';
 }
-function finish(){
-if(s.clues.length===5){
-s.end=$('choice').value;
-save();render()
+function finish(n){
+if(state.evidence.length<6){
+document.getElementById('warning').textContent='Sichere zuerst alle sechs Beweise.';
+return;
+}
+state.ending=[
+'Fall ungelöst – Am Bahnhof findet das Team keine Spur. Wertvolle Zeit geht verloren.',
+'Fall gelöst – Mara wird unverletzt im Schutzraum gefunden. Das Kameraprotokoll widerlegt Kellers Alibi.',
+'Falsche Spur – Lea ist allein zu Hause. Mara bleibt verschwunden.'
+][n];
+save();show('aufloesung');
+}
+function restart(){
+if(confirm('Ermittlung wirklich zurücksetzen?')){
+state={evidence:[],ending:''};save();show('akte');
 }
 }
-function reset(){
-if(confirm('Spielstand zurücksetzen?')){
-s={clues:[],end:'',tab:'Akte'};
-save();render()
-}
-}
-render();
+menu();
 </script>
 </body>
 </html>
